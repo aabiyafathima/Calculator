@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Premium Glassmorphism Web Calculator</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts - Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    /* Dynamic floating decorative element background blur transitions */
+    .glass-bg {
+      background: radial-gradient(circle at 50% 50%, rgba(30, 27, 75, 0.4) 0%, rgba(15, 23, 42, 0.8) 100%);
+    }
+  </style>
+</head>
+<body class="glass-bg min-h-screen flex items-center justify-center overflow-hidden relative p-4">
+
+  <!-- Background Decorative Glowing Blobs (Glassmorphism Depth) -->
+  <div class="absolute top-1/4 left-1/4 w-80 h-80 bg-pink-500/10 rounded-full mix-blend-screen filter blur-[100px] animate-pulse"></div>
+  <div class="absolute bottom-1/4 right-1/4 w-80 h-80 bg-indigo-500/10 rounded-full mix-blend-screen filter blur-[100px] animate-pulse" style="animation-delay: 2s;"></div>
+
+  <!-- Main Glassmorphism Calculator Card -->
+  <div class="bg-slate-900/40 border border-slate-700/30 backdrop-blur-2xl rounded-[32px] p-6 shadow-2xl w-full max-w-[340px] z-10">
+    
+    <!-- Digital Display Screen Container -->
+    <div class="bg-slate-950/60 rounded-2xl p-4 mb-6 border border-slate-800/40 flex flex-col justify-end min-h-[110px] select-none">
+      <!-- Top Line: Formula / Input History -->
+      <div id="history-display" class="text-slate-400 text-sm tracking-wide h-6 text-right overflow-hidden whitespace-nowrap text-ellipsis font-light"></div>
+      <!-- Bottom Line: Primary Result Readout -->
+      <div id="primary-display" class="text-white text-4xl font-semibold tracking-wider text-right overflow-hidden break-all h-12 leading-tight mt-1">0</div>
+    </div>
+
+    <!-- Interactive Keypad Grid (5x4) -->
+    <div class="grid grid-cols-4 gap-3">
+      <!-- Row 1: Utilities & Divisions -->
+      <button onclick="clearAll()" class="bg-slate-700/25 hover:bg-slate-600/35 text-slate-200 border border-slate-700/20 py-3.5 rounded-2xl font-medium text-lg transition-all duration-150 active:scale-95 hover:brightness-110">AC</button>
+      <button onclick="negate()" class="bg-slate-700/25 hover:bg-slate-600/35 text-slate-200 border border-slate-700/20 py-3.5 rounded-2xl font-medium text-lg transition-all duration-150 active:scale-95 hover:brightness-110">+/-</button>
+      <button onclick="backspace()" class="bg-slate-700/25 hover:bg-slate-600/35 text-slate-200 border border-slate-700/20 py-3.5 rounded-2xl font-medium text-lg transition-all duration-150 active:scale-95 hover:brightness-110">⌫</button>
+      <button onclick="appendOperator('÷')" class="bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/20 py-3.5 rounded-2xl font-semibold text-xl transition-all duration-150 active:scale-95 hover:brightness-110">÷</button>
+
+      <!-- Row 2: 7, 8, 9, Multiplications -->
+      <button onclick="appendNumber('7')" class="bg-slate-800/35 hover:bg-slate-700/45 text-slate-100 border border-slate-800/40 py-3.5 rounded-2xl font-medium text-xl transition-all duration-150 active:scale-95 hover:brightness-110">7</button>
+      <button onclick="appendNumber('8')" class="bg-slate-800/35 hover:bg-slate-700/45 text-slate-100 border border-slate-800/40 py-3.5 rounded-2xl font-medium text-xl transition-all duration-150 active:scale-95 hover:brightness-110">8</button>
+      <button onclick="appendNumber('9')" class="bg-slate-800/35 hover:bg-slate-700/45 text-slate-100 border border-slate-800/40 py-3.5 rounded-2xl font-medium text-xl transition-all duration-150 active:scale-95 hover:brightness-110">9</button>
+      <button onclick="appendOperator('×')" class="bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/20 py-3.5 rounded-2xl font-semibold text-xl transition-all duration-150 active:scale-95 hover:brightness-110">×</button>
+
+      <!-- Row 3: 4, 5, 6, Subtractions -->
+      <button onclick="appendNumber('4')" class="bg-slate-800/35 hover:bg-slate-700/45 text-slate-100 border border-slate-800/40 py-3.5 rounded-2xl font-medium text-xl transition-all duration-150 active:scale-95 hover:brightness-110">4</button>
+      <button onclick="appendNumber('5')" class="bg-slate-800/35 hover:bg-slate-700/45 text-slate-100 border border-slate-800/40 py-3.5 rounded-2xl font-medium text-xl transition-all duration-150 active:scale-95 hover:brightness-110">5</button>
+      <button onclick="appendNumber('6')" class="bg-slate-800/35 hover:bg-slate-700/45 text-slate-100 border border-slate-800/40 py-3.5 rounded-2xl font-medium text-xl transition-all duration-150 active:scale-95 hover:brightness-110">6</button>
+      <button onclick="appendOperator('-')" class="bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/20 py-3.5 rounded-2xl font-semibold text-xl transition-all duration-150 active:scale-95 hover:brightness-110">-</button>
+
+      <!-- Row 4: 1, 2, 3, Additions -->
+      <button onclick="appendNumber('1')" class="bg-slate-800/35 hover:bg-slate-700/45 text-slate-100 border border-slate-800/40 py-3.5 rounded-2xl font-medium text-xl transition-all duration-150 active:scale-95 hover:brightness-110">1</button>
+      <button onclick="appendNumber('2')" class="bg-slate-800/35 hover:bg-slate-700/45 text-slate-100 border border-slate-800/40 py-3.5 rounded-2xl font-medium text-xl transition-all duration-150 active:scale-95 hover:brightness-110">2</button>
+      <button onclick="appendNumber('3')" class="bg-slate-800/35 hover:bg-slate-700/45 text-slate-100 border border-slate-800/40 py-3.5 rounded-2xl font-medium text-xl transition-all duration-150 active:scale-95 hover:brightness-110">3</button>
+      <button onclick="appendOperator('+')" class="bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/20 py-3.5 rounded-2xl font-semibold text-xl transition-all duration-150 active:scale-95 hover:brightness-110">+</button>
+
+      <!-- Row 5: 0, Decimals, Percentages, Equals -->
+      <button onclick="appendNumber('0')" class="bg-slate-800/35 hover:bg-slate-700/45 text-slate-100 border border-slate-800/40 py-3.5 rounded-2xl font-medium text-xl transition-all duration-150 active:scale-95 hover:brightness-110">0</button>
+      <button onclick="appendNumber('.')" class="bg-slate-800/35 hover:bg-slate-700/45 text-slate-100 border border-slate-800/40 py-3.5 rounded-2xl font-medium text-xl transition-all duration-150 active:scale-95 hover:brightness-110">.</button>
+      <button onclick="appendOperator('%')" class="bg-slate-700/25 hover:bg-slate-600/35 text-slate-200 border border-slate-700/20 py-3.5 rounded-2xl font-medium text-lg transition-all duration-150 active:scale-95 hover:brightness-110">%</button>
+      <button onclick="calculate()" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/20 py-3.5 rounded-2xl font-semibold text-xl transition-all duration-150 active:scale-95 hover:brightness-110">=</button>
+    </div>
+  </div>
+
+  <!-- JavaScript Calculator Logic -->
+  <script>
+    const primaryDisplay = document.getElementById('primary-display');
+    const historyDisplay = document.getElementById('history-display');
+
+    let currentExpression = "";
+    let historyExpression = "";
+    let shouldClearOnInput = false;
+
+    function updateDisplay() {
+      historyDisplay.textContent = historyExpression;
+      primaryDisplay.textContent = currentExpression || "0";
+    }
+
+    function appendNumber(num) {
+      if (currentExpression === "Cannot divide by zero" || currentExpression === "Invalid Input") {
+        currentExpression = "";
+        shouldClearOnInput = false;
+      }
+
+      if (shouldClearOnInput) {
+        currentExpression = "";
+        historyExpression = "";
+        shouldClearOnInput = false;
+      }
+
+      // Avoid double decimals in a single number sequence
+      if (num === '.') {
+        // Find the last number token in the formula
+        const lastNumberToken = currentExpression.split(/[\+\-\×\÷]/).pop();
+        if (lastNumberToken && lastNumberToken.includes('.')) {
+          return; // Skip adding another decimal point
+        }
+      }
+
+      currentExpression += num;
+      updateDisplay();
+    }
+
+    function appendOperator(op) {
+      if (currentExpression === "Cannot divide by zero" || currentExpression === "Invalid Input") {
+        currentExpression = "";
+        shouldClearOnInput = false;
+      }
+
+      if (shouldClearOnInput) {
+        historyExpression = "";
+        shouldClearOnInput = false;
+      }
+
+      // Prevent starting with operators other than minus
+      if (currentExpression === "" && (op === '×' || op === '÷' || op === '%')) {
+        return;
+      }
+
+      // Prevent consecutive operators, replacing the last one if newly selected
+      if (currentExpression.length > 0) {
+        const lastChar = currentExpression[currentExpression.length - 1];
+        if (['+', '-', '×', '÷'].includes(lastChar)) {
+          if (['+', '-', '×', '÷'].includes(op)) {
+            currentExpression = currentExpression.slice(0, -1) + op;
+            updateDisplay();
+            return;
+          }
+        }
+      }
+
+      currentExpression += op;
+      updateDisplay();
+    }
+
+    function backspace() {
+      if (currentExpression === "Cannot divide by zero" || currentExpression === "Invalid Input") {
+        currentExpression = "";
+      } else {
+        currentExpression = currentExpression.slice(0, -1);
+      }
+      updateDisplay();
+    }
+
+    function clearAll() {
+      currentExpression = "";
+      historyExpression = "";
+      updateDisplay();
+    }
+
+    function negate() {
+      if (currentExpression === "Cannot divide by zero" || currentExpression === "Invalid Input") {
+        currentExpression = "";
+        updateDisplay();
+        return;
+      }
+
+      if (!currentExpression) return;
+
+      // Regular expression matching the trailing numeric token
+      const match = currentExpression.match(/(\d+\.?\d*)$/);
+      if (match) {
+        const numStr = match[1];
+        const startIndex = match.index;
+
+        if (startIndex > 0 && currentExpression[startIndex - 1] === '-') {
+          // If there is an operator before the minus or if it's just a leading negative
+          if (startIndex - 1 === 0 || ['+', '-', '×', '÷'].includes(currentExpression[startIndex - 2])) {
+            currentExpression = currentExpression.slice(0, startIndex - 1) + numStr;
+          } else {
+            currentExpression = currentExpression.slice(0, startIndex - 1) + '+' + numStr;
+          }
+        } else if (startIndex > 0 && currentExpression[startIndex - 1] === '+') {
+          currentExpression = currentExpression.slice(0, startIndex - 1) + '-' + numStr;
+        } else {
+          currentExpression = currentExpression.slice(0, startIndex) + '-' + numStr;
+        }
+      }
+      updateDisplay();
+    }
+
+    function calculate() {
+      if (!currentExpression) return;
+
+      try {
+        // Map visual multiplication and division back to raw mathematical operators
+        let evalStr = currentExpression.replace(/×/g, '*').replace(/÷/g, '/');
+
+        // Replace e.g., "50%" with "(50/100)"
+        evalStr = evalStr.replace(/(\d+\.?\d*)%/g, "($1/100)");
+
+        // Sanitize string to prevent execution of non-mathematical keys
+        const sanitized = evalStr.replace(/[^0-9\+\-\*\/\.\(\)%]/g, '');
+        if (!sanitized) {
+          throw new Error("Invalid Input");
+        }
+
+        // Safe evaluation
+        const rawResult = eval(sanitized);
+
+        if (!isFinite(rawResult)) {
+          throw new Error("Cannot divide by zero");
+        }
+
+        const formattedResult = formatResult(rawResult);
+
+        historyExpression = `${currentExpression} =`;
+        currentExpression = formattedResult;
+        shouldClearOnInput = true;
+      } catch (err) {
+        if (err.message === "Cannot divide by zero" || err.message.includes("zero") || err.message.includes("Infinity")) {
+          historyExpression = `${currentExpression} =`;
+          currentExpression = "Cannot divide by zero";
+        } else {
+          historyExpression = "";
+          currentExpression = "Invalid Input";
+        }
+        shouldClearOnInput = true;
+      }
+      updateDisplay();
+    }
+
+    function formatResult(val) {
+      if (Number.isInteger(val)) {
+        return val.toString();
+      }
+      // Clean precision up to 12 decimal places to completely eliminate IEEE-754 precision leakage
+      let rounded = Number(val.toPrecision(12));
+      return rounded.toString();
+    }
+
+    // Physical Keyboard Input Event Listener
+    document.addEventListener('keydown', (event) => {
+      const key = event.key;
+
+      if (key >= '0' && key <= '9') {
+        appendNumber(key);
+      } else if (key === '.') {
+        appendNumber('.');
+      } else if (key === '+') {
+        appendOperator('+');
+      } else if (key === '-') {
+        appendOperator('-');
+      } else if (key === '*') {
+        appendOperator('×');
+      } else if (key === '/') {
+        appendOperator('÷');
+      } else if (key === '%') {
+        appendOperator('%');
+      } else if (key === 'Enter' || key === '=') {
+        event.preventDefault(); // Prevent accidental form submits or button focus fires
+        calculate();
+      } else if (key === 'Backspace') {
+        backspace();
+      } else if (key === 'Escape') {
+        clearAll();
+      }
+    });
+  </script>
+</body>
+</html>
